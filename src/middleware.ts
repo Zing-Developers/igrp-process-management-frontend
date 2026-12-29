@@ -224,11 +224,7 @@ export async function middleware(request: NextRequest) {
   }
 
   prepareJwtPrivateKeyForMiddleware();
-  const response = await sdkMiddleware(request);
-  // The SDK copies session_id into a response header, where browser scripts can
-  // read it; the backend receives it through the httpOnly cookie instead.
-  response.headers.delete("x-session-id");
-  return response;
+  return sdkMiddleware(request);
 }
 
 export const config = {

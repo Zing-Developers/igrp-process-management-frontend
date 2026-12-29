@@ -1,9 +1,9 @@
 import type { Session } from "next-auth";
-import type { JWT } from "next-auth/jwt";
 import type { ReactNode } from "react";
 
 export type IRNSession = Session;
-export type IRNSessionInput = Session | JWT | null;
+// The session is serialized to the browser: never accept the raw NextAuth JWT.
+export type IRNSessionInput = Session | null;
 
 export type IRNRootLayoutConfig = {
   session: IRNSessionInput;

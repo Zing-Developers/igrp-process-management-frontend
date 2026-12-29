@@ -224,10 +224,19 @@ export async function middleware(request: NextRequest) {
   }
 
   prepareJwtPrivateKeyForMiddleware();
-  return sdkMiddleware(request);
+  const response = await sdkMiddleware(request);
+  // The SDK copies session_id into a response header, where browser scripts can
+  // read it; the backend receives it through the httpOnly cookie instead.
+  response.headers.delete("x-session-id");
+  return response;
 }
 
 export const config = {
   runtime: "nodejs",
-  matcher: ["/", "/((?!api|apps|health|_next|favicon.ico|.*\\..*).*)"],
+  // Exclude whole segments and static file extensions only: a bare prefix such
+  // as "api" or ".*\\..*" also skipped pages like /api-keys and /task/a.b.
+  matcher: [
+    "/",
+    "/((?!(?:api|apps|_next)(?:/|$)|health$|.*\\.(?:ico|png|jpe?g|gif|svg|webp|avif|css|js|map|txt|xml|webmanifest|woff2?|ttf|otf|eot)$).*)",
+  ],
 };
